@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "football-match-results-app",
+  "name": "football-app",
   "compatibility_date": "2026-03-09",
   "main": "./worker/index.ts",
   "assets": {
