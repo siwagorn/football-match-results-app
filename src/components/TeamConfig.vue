@@ -6,6 +6,15 @@
     </h2>
     <p class="section-desc">กำหนดชื่อและสีสำหรับการแข่งขัน</p>
 
+    <el-alert
+      v-if="!isAdmin"
+      title="โหมดผู้ชม: ปลดล็อกสิทธิ์ Admin (ปุ่มกุญแจด้านบน) เพื่อแก้ไขข้อมูลทีม"
+      type="info"
+      :closable="false"
+      show-icon
+      style="margin-bottom: 16px;"
+    />
+
     <div class="team-config-list">
       <div v-for="(team, index) in localTeams" :key="team.id" class="team-config-item">
         <div class="team-label">
@@ -18,24 +27,26 @@
             v-model="team.name" 
             placeholder="ชื่อทีม" 
             maxlength="20"
+            :disabled="!isAdmin"
             @input="emitUpdate"
           />
           
           <!-- Preset color selectors for mobile convenience -->
-          <div class="preset-colors">
+          <div class="preset-colors" :class="{ 'is-disabled': !isAdmin }">
             <div 
               v-for="color in colorPresets" 
               :key="color"
               class="color-dot"
               :class="{ active: team.color === color }"
               :style="{ backgroundColor: color }"
-              @click="selectColor(index, color)"
+              @click="isAdmin && selectColor(index, color)"
             ></div>
             
             <!-- Custom Color Picker as fallback -->
             <el-color-picker 
               v-model="team.color" 
               size="small" 
+              :disabled="!isAdmin"
               :predefine="colorPresets"
               @change="emitUpdate"
             />
@@ -48,16 +59,17 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import type { Team } from '../utils/parser';
 
-interface Team {
-  id: string;
-  name: string;
-  color: string;
-}
-
-const props = defineProps<{
-  modelValue: Team[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    modelValue: Team[];
+    isAdmin?: boolean;
+  }>(),
+  {
+    isAdmin: false,
+  }
+);
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: Team[]): void;
@@ -178,6 +190,11 @@ const emitUpdate = () => {
 .color-dot.active {
   border-color: var(--text-primary);
   transform: scale(1.05);
+}
+
+.preset-colors.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* Custom styles override for Element Plus Color Picker in presets */

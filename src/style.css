@@ -1,16 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  --sans-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --display-font: 'Outfit', var(--sans-font);
-  
-  --bg-color: #f8fafc;
+  --sans-font: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display-font: 'Space Grotesk', var(--sans-font);
+
+  --accent: #16a34a;
+  --accent-soft: rgba(22, 163, 74, 0.12);
+  --bg-color: #f3f5f3;
   --card-bg: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --border-color: #e2e8f0;
-  
+  --text-muted: #64748b;
+  --border-color: #dce2dc;
+
+  /* Element Plus primary override to match Pitch Emerald */
+  --el-color-primary: #16a34a;
+  --el-color-primary-light-3: #22c55e;
+  --el-color-primary-light-5: #4ade80;
+  --el-color-primary-light-7: #86efac;
+  --el-color-primary-light-8: #bbf7d0;
+  --el-color-primary-light-9: #dcfce7;
+  --el-color-primary-dark-2: #15803d;
+
   background-color: var(--bg-color);
   color: var(--text-primary);
   font-family: var(--sans-font);
@@ -18,14 +29,21 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dark mode overrides (standard dark mode variables) */
 .dark-theme {
-  --bg-color: #0b0f19;
-  --card-bg: #151c2c;
-  --text-primary: #f8fafc;
+  --accent: #22c55e;
+  --accent-soft: rgba(34, 197, 94, 0.14);
+  --bg-color: #0b0f14;
+  --card-bg: #131922;
+  --text-primary: #f1f5f9;
   --text-secondary: #cbd5e1;
-  --text-muted: #64748b;
-  --border-color: #1e293b;
+  --text-muted: #7b8898;
+  --border-color: #212a36;
+
+  --el-color-primary: #22c55e;
+  --el-color-primary-light-3: #4ade80;
+  --el-color-primary-light-5: #86efac;
+  --el-color-primary-light-9: rgba(34, 197, 94, 0.14);
+  --el-color-primary-dark-2: #16a34a;
 }
 
 body {
@@ -34,10 +52,9 @@ body {
   min-height: 100vh;
   background-color: var(--bg-color);
   color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Scrollbar tweaks */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -50,251 +67,114 @@ body {
   border-radius: 3px;
 }
 
-/* App Container */
 .app-container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 0 16px 80px 16px; /* Space for bottom nav on mobile */
+  padding: 0 14px calc(84px + env(safe-area-inset-bottom)) 14px;
   box-sizing: border-box;
 }
 
-/* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--display-font);
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
 }
 
-/* Custom cards and layout elements */
 .header-section {
-  padding: 24px 0 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background-color: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 0;
+  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }
 
 .brand-title {
-  font-size: 1.5rem;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 1.05rem;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
+  letter-spacing: -0.01em;
+  min-width: 0;
+  flex: 1;
 }
 
-.brand-subtitle {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-top: 4px;
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
-/* Navigation tabs overrides for mobile */
-.el-tabs__nav-wrap::after {
-  height: 1px !important;
-  background-color: var(--border-color) !important;
+.brand-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.el-tabs__item {
-  font-family: var(--display-font);
-  font-size: 1rem !important;
-  font-weight: 500 !important;
-  color: var(--text-secondary) !important;
-}
-
-.el-tabs__item.is-active {
-  color: #3b82f6 !important;
-  font-weight: 600 !important;
-}
-
-.el-tabs__active-bar {
-  background-color: #3b82f6 !important;
-}
-
-/* Card Styling */
 .custom-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 16px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  padding: 16px;
-  margin-bottom: 16px;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-/* Team color badge */
-.team-color-circle {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  display: inline-block;
-  vertical-align: middle;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2);
-}
-
-.team-color-picker-item {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s, border-color 0.2s;
-}
-
-.team-color-picker-item:hover {
-  transform: scale(1.1);
-}
-
-.team-color-picker-item.is-active {
-  border-color: #3b82f6;
-  transform: scale(1.05);
-}
-
-/* Match row */
-.match-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  border-radius: 12px;
   padding: 14px;
-  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 12px;
 }
 
-.match-card:last-child {
-  border-bottom: none;
-}
-
-.match-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.match-teams {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.match-team {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.match-team.team-home {
-  justify-content: flex-start;
-}
-
-.match-team.team-away {
-  justify-content: flex-end;
-  flex-direction: row-reverse;
-  text-align: right;
-}
-
-.match-scores-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-}
-
-.score-control {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
-.score-num-display {
-  font-family: var(--display-font);
-  font-size: 1.5rem;
-  font-weight: 700;
-  width: 28px;
-  text-align: center;
-}
-
-.score-btn {
-  padding: 4px !important;
-  height: 24px !important;
-  width: 24px !important;
-}
-
-.score-divider {
-  color: var(--text-muted);
-  font-weight: bold;
-}
-
-/* Mobile responsive adjustments for table */
-.responsive-table th, .responsive-table td {
-  padding: 8px 4px !important;
-}
-
-.standings-team-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.standings-badge {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-/* Bottom Nav bar for extreme mobile convenience */
+/* Mobile-First Sticky Bottom Navigation */
 .bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 64px;
+  height: calc(62px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
   background-color: var(--card-bg);
   border-top: 1px solid var(--border-color);
   display: flex;
   justify-content: space-around;
-  align-items: center;
+  align-items: stretch;
   z-index: 100;
-  box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
 }
 
 .bottom-nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
   font-weight: 500;
   cursor: pointer;
   flex: 1;
-  padding: 8px 0;
-  transition: color 0.2s;
+  border-top: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .bottom-nav-item.active {
-  color: #3b82f6;
-  font-weight: 600;
+  color: var(--accent);
+  border-top-color: var(--accent);
+  font-weight: 700;
 }
 
 .bottom-nav-item .el-icon {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
-/* Animations */
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.2s ease;
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
 }
-.fade-enter-from, .fade-leave-to {
+.fade-enter-from,
+.fade-leave-to {
   opacity: 0;
 }

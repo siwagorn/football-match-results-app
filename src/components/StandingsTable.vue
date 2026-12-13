@@ -1,7 +1,6 @@
 <template>
   <div class="custom-card" id="standings-table-card">
     <h2 class="section-title">
-      <el-icon><Trophy /></el-icon>
       <span v-if="viewType === 'weekly'">ตารางคะแนน: {{ sessionName || 'สัปดาห์นี้' }}</span>
       <span v-else-if="viewType === 'monthly'">ตารางคะแนนสะสม: {{ selectedMonthLabel || 'รายเดือน' }}</span>
       <span v-else>ตารางคะแนนสะสมทั้งหมด (All-time)</span>
@@ -14,24 +13,22 @@
 
     <!-- Actions Bar: Toggle All Players & Import LINE Shortcut -->
     <div class="table-header-actions" v-if="viewType === 'weekly' && (hasAnyPlayers || isAdmin)">
-      <!-- Toggle Expand All -->
-      <el-button 
+      <el-button
         v-if="hasAnyPlayers"
-        type="primary" 
+        type="primary"
         link
-        size="small" 
+        size="small"
         @click="toggleExpandAll"
       >
         <el-icon><User /></el-icon>
         {{ isAllExpanded ? 'ซ่อนรายชื่อทั้งหมด' : 'แสดงรายชื่อทั้งหมด' }}
       </el-button>
-      
-      <!-- Import LINE Button Shortcut -->
-      <el-button 
+
+      <el-button
         v-if="isAdmin"
-        type="success" 
+        type="success"
         link
-        size="small" 
+        size="small"
         @click="$emit('import-roster')"
       >
         <el-icon><Upload /></el-icon> นำเข้ารายชื่อจาก LINE
@@ -45,9 +42,9 @@
             <th class="col-rank">#</th>
             <th class="col-team">ทีม</th>
             <th class="col-stat">แข่ง</th>
-            <th class="col-stat hide-mobile">ชนะ</th>
-            <th class="col-stat hide-mobile">เสมอ</th>
-            <th class="col-stat hide-mobile">แพ้</th>
+            <th class="col-stat">W</th>
+            <th class="col-stat">D</th>
+            <th class="col-stat">L</th>
             <th class="col-stat hide-mobile">ได้</th>
             <th class="col-stat hide-mobile">เสีย</th>
             <th class="col-stat">ต่าง</th>
@@ -56,7 +53,7 @@
         </thead>
         <tbody>
           <template v-for="(row, idx) in standings" :key="row.teamId">
-            <tr 
+            <tr
               class="standing-row"
               :class="{ 'leader-row': idx === 0, 'expanded-main-row': expandedTeams[row.teamId] }"
             >
@@ -64,18 +61,21 @@
                 <span class="rank-number" :class="'rank-' + (idx + 1)">{{ idx + 1 }}</span>
               </td>
               <td class="col-team" @click="toggleExpand(row.teamId)">
-                <div class="team-cell" :class="{ 'clickable': hasPlayers(row.teamId) }">
-                  <span class="team-color" :style="{ backgroundColor: row.color }"></span>
-                  <span class="team-name">{{ row.name }}</span>
-                  <el-icon v-if="hasPlayers(row.teamId)" class="expand-icon" :class="{ 'is-expanded': expandedTeams[row.teamId] }">
+                <div class="team-cell" :class="{ clickable: hasPlayers(row.teamId) }">
+                  <TeamBadge :name="row.name" :color="row.color" size="sm" />
+                  <el-icon
+                    v-if="hasPlayers(row.teamId)"
+                    class="expand-icon"
+                    :class="{ 'is-expanded': expandedTeams[row.teamId] }"
+                  >
                     <ArrowRight />
                   </el-icon>
                 </div>
               </td>
               <td class="col-stat font-numeric">{{ row.played }}</td>
-              <td class="col-stat font-numeric hide-mobile">{{ row.won }}</td>
-              <td class="col-stat font-numeric hide-mobile">{{ row.drawn }}</td>
-              <td class="col-stat font-numeric hide-mobile">{{ row.lost }}</td>
+              <td class="col-stat font-numeric">{{ row.won }}</td>
+              <td class="col-stat font-numeric">{{ row.drawn }}</td>
+              <td class="col-stat font-numeric">{{ row.lost }}</td>
               <td class="col-stat font-numeric hide-mobile">{{ row.goalsFor }}</td>
               <td class="col-stat font-numeric hide-mobile">{{ row.goalsAgainst }}</td>
               <td class="col-stat font-numeric" :class="getGdClass(row.goalDiff)">
@@ -83,13 +83,13 @@
               </td>
               <td class="col-stat col-pts font-numeric font-bold">{{ row.points }}</td>
             </tr>
-            
+
             <tr v-if="hasPlayers(row.teamId) && expandedTeams[row.teamId]" class="player-roster-row">
               <td colspan="10">
                 <div class="player-tags-container">
                   <span class="player-label-prefix"><el-icon><User /></el-icon> รายชื่อ:</span>
-                  <el-tag 
-                    v-for="player in props.teamPlayers?.[row.teamId] || []" 
+                  <el-tag
+                    v-for="player in props.teamPlayers?.[row.teamId] || []"
                     :key="player"
                     size="small"
                     class="player-tag-item"
@@ -102,7 +102,7 @@
               </td>
             </tr>
           </template>
-          
+
           <tr v-if="standings.length === 0">
             <td colspan="10" class="no-data">ไม่พบข้อมูลทีม</td>
           </tr>
@@ -110,29 +110,16 @@
       </table>
     </div>
 
-    <!-- Standings Legend -->
     <div class="table-legend">
-      <span>* เรียงลำดับตาม: คะแนน > ผลต่างประตูได้เสีย > ประตูได้</span>
+      <span>* เรียงลำดับตาม: คะแนน &gt; ผลต่างประตูได้เสีย &gt; ประตูได้</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-
-interface StandingRow {
-  teamId: string;
-  name: string;
-  color: string;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDiff: number;
-  points: number;
-}
+import TeamBadge from './common/TeamBadge.vue';
+import type { StandingRow } from '../utils/parser';
 
 const props = defineProps<{
   standings: StandingRow[];
@@ -143,7 +130,7 @@ const props = defineProps<{
   isAdmin?: boolean;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: 'import-roster'): void;
 }>();
 
@@ -151,12 +138,12 @@ const expandedTeams = ref<Record<string, boolean>>({});
 const isAllExpanded = ref(false);
 
 const hasPlayers = (teamId: string) => {
-  return props.teamPlayers && props.teamPlayers[teamId] && props.teamPlayers[teamId].length > 0;
+  return Boolean(props.teamPlayers && props.teamPlayers[teamId] && props.teamPlayers[teamId].length > 0);
 };
 
 const hasAnyPlayers = computed(() => {
   if (!props.teamPlayers) return false;
-  return Object.values(props.teamPlayers).some(players => players && players.length > 0);
+  return Object.values(props.teamPlayers).some((players) => players && players.length > 0);
 });
 
 const toggleExpand = (teamId: string) => {
@@ -166,7 +153,7 @@ const toggleExpand = (teamId: string) => {
 
 const toggleExpandAll = () => {
   isAllExpanded.value = !isAllExpanded.value;
-  props.standings.forEach(row => {
+  props.standings.forEach((row) => {
     if (hasPlayers(row.teamId)) {
       expandedTeams.value[row.teamId] = isAllExpanded.value;
     }
@@ -243,21 +230,12 @@ const getGdClass = (gd: number) => {
   transition: background-color 0.2s ease;
 }
 
-.standing-row:hover {
-  background: rgba(0, 0, 0, 0.01);
-}
-
-.dark-theme .standing-row:hover {
-  background: rgba(255, 255, 255, 0.01);
-}
-
-/* Leader row highlighting */
 .leader-row {
-  background: rgba(59, 130, 246, 0.03);
+  background: rgba(59, 130, 246, 0.04);
 }
 
 .dark-theme .leader-row {
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(59, 130, 246, 0.06);
 }
 
 .col-rank {
@@ -269,8 +247,8 @@ const getGdClass = (gd: number) => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   font-family: var(--display-font);
   font-weight: 700;
@@ -281,38 +259,18 @@ const getGdClass = (gd: number) => {
 .rank-1 {
   background: #f59e0b;
   color: white;
-  text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .col-team {
-  min-width: 90px;
+  min-width: 96px;
 }
 
 .team-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.team-color {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.team-name {
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100px;
-}
-
-@media (min-width: 480px) {
-  .team-name {
-    max-width: 150px;
-  }
+  gap: 6px;
+  min-width: 0;
 }
 
 .col-stat {
@@ -332,6 +290,7 @@ const getGdClass = (gd: number) => {
 .font-numeric {
   font-family: var(--display-font);
   font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-bold {
@@ -368,7 +327,7 @@ const getGdClass = (gd: number) => {
 
 .expand-icon {
   margin-left: auto;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   transition: transform 0.2s ease;
 }
@@ -411,25 +370,40 @@ const getGdClass = (gd: number) => {
   color: var(--text-secondary) !important;
 }
 
-/* Mobile Responsiveness Rules */
 @media (max-width: 480px) {
   .hide-mobile {
     display: none;
   }
-  
-  .standings-table th, 
+
+  .standings-table {
+    font-size: 0.8rem;
+  }
+
+  .standings-table th,
   .standings-table td {
-    padding: 10px 4px;
+    padding: 9px 2px;
   }
-  
+
+  .col-rank {
+    width: 24px;
+  }
+
+  .col-team {
+    min-width: 84px;
+  }
+
   .col-stat {
-    width: 30px;
+    width: 25px;
   }
-  
+
   .col-pts {
-    width: 34px;
+    width: 32px;
   }
-  
+
+  .font-numeric {
+    font-size: 0.82rem;
+  }
+
   .player-roster-row td {
     padding: 8px 8px 10px 16px !important;
   }
